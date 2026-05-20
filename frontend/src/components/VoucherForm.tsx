@@ -47,7 +47,7 @@ export default function VoucherForm({ onGenerated }: VoucherFormProps) {
 
     try {
       // 1. Check if vouchers already exist
-      const checkRes = await fetch('http://127.0.0.1:8000/api/check', {
+      const checkRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/check`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({
@@ -68,7 +68,7 @@ export default function VoucherForm({ onGenerated }: VoucherFormProps) {
       }
 
       // 2. Generate new vouchers
-      const generateRes = await fetch('http://127.0.0.1:8000/api/generate', {
+      const generateRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/generate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify(formData),

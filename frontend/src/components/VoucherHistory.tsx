@@ -21,7 +21,7 @@ export default function VoucherHistory({ refreshKey }: { refreshKey: number }) {
     const fetchVouchers = async () => {
       setLoading(true);
       try {
-        const res = await fetch('http://127.0.0.1:8000/api/vouchers', {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/vouchers`, {
           headers: { 'Accept': 'application/json' },
         });
         if (res.ok) {

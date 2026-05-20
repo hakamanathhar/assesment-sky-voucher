@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import type { GeneratedVoucher } from '@/components/VoucherForm';
 
 const AIRCRAFT_LAYOUTS = {
   'ATR': { rows: 18, seats: ['A', 'C', 'D', 'F'], label: 'ATR 72' },
@@ -11,11 +12,11 @@ const AIRCRAFT_LAYOUTS = {
 type AircraftType = keyof typeof AIRCRAFT_LAYOUTS;
 
 type SeatLayoutProps = {
-  highlightedSeats?: string[];
+  lastGenerated?: GeneratedVoucher | null;
   refreshKey?: number;
 };
 
-export default function SeatLayoutReference({ highlightedSeats = [], refreshKey = 0 }: SeatLayoutProps) {
+export default function SeatLayoutReference({ lastGenerated = null, refreshKey = 0 }: SeatLayoutProps) {
   const [selectedAircraft, setSelectedAircraft] = useState<AircraftType>('ATR');
   const [filterFlight, setFilterFlight] = useState('');
   const [filterDate, setFilterDate] = useState('');
@@ -26,8 +27,19 @@ export default function SeatLayoutReference({ highlightedSeats = [], refreshKey 
   const layout = AIRCRAFT_LAYOUTS[selectedAircraft];
   const allSeatLetters = ['A', 'B', 'C', 'D', 'E', 'F'];
 
-  // All three filters must be filled to fetch
+  // All filters must be filled to fetch
   const allFiltersFilled = filterFlight.trim() !== '' && filterDate !== '';
+
+  // Check if the last-generated voucher matches current filters
+  const lastGeneratedMatchesFilters =
+    lastGenerated !== null &&
+    allFiltersFilled &&
+    filterFlight.trim().toUpperCase() === lastGenerated.flightNumber.toUpperCase() &&
+    filterDate === lastGenerated.date &&
+    selectedAircraft === lastGenerated.aircraft;
+
+  // Only include highlighted seats if filters match
+  const highlightedSeats = lastGeneratedMatchesFilters ? lastGenerated.seats : [];
 
   const fetchAssignedSeats = useCallback(async () => {
     if (!allFiltersFilled) {
@@ -43,7 +55,7 @@ export default function SeatLayoutReference({ highlightedSeats = [], refreshKey 
       params.set('date', filterDate);
       params.set('aircraftType', selectedAircraft);
 
-      const res = await fetch(`http://127.0.0.1:8000/api/seats?${params.toString()}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/seats?${params.toString()}`, {
         headers: { 'Accept': 'application/json' },
       });
 
@@ -68,6 +80,7 @@ export default function SeatLayoutReference({ highlightedSeats = [], refreshKey 
 
   // Only show assigned status when all filters are active
   const showAssigned = allFiltersFilled && hasFetched;
+  // Combine: fetched assigned seats + highlighted (only if filters match)
   const allAssigned = showAssigned ? [...new Set([...assignedSeats, ...highlightedSeats])] : [];
 
   return (
@@ -192,7 +205,7 @@ export default function SeatLayoutReference({ highlightedSeats = [], refreshKey 
                 const isValid = layout.seats.includes(letter);
                 const seatId = `${row}${letter}`;
                 const isNewlyAssigned = highlightedSeats.includes(seatId);
-                const isExistingAssigned = showAssigned && assignedSeats.includes(seatId);
+                const isExistingAssigned = showAssigned && assignedSeats.includes(seatId) && !isNewlyAssigned;
                 const isAssigned = isNewlyAssigned || isExistingAssigned;
 
                 let seatClasses = '';
