@@ -72,7 +72,9 @@ export default function VoucherHistory({ refreshKey }: { refreshKey: number }) {
                 <div className="flex items-center gap-2">
                   <span className="text-indigo-400 font-bold text-sm">{v.flight_number}</span>
                   <span className="text-white/30 text-xs">•</span>
-                  <span className="text-white/50 text-xs">{v.flight_date}</span>
+                  <span className="text-white/50 text-xs">
+                    {new Date(v.flight_date).toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                  </span>
                 </div>
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-medium">
                   {v.aircraft_type}
