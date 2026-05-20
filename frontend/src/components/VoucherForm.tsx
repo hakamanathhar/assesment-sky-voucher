@@ -10,8 +10,15 @@ type VoucherFormData = {
   aircraft: string;
 };
 
+export type GeneratedVoucher = {
+  seats: string[];
+  aircraft: string;
+  flightNumber: string;
+  date: string;
+};
+
 type VoucherFormProps = {
-  onGenerated?: (seats: string[], aircraft: string) => void;
+  onGenerated?: (voucher: GeneratedVoucher) => void;
 };
 
 export default function VoucherForm({ onGenerated }: VoucherFormProps) {
@@ -75,7 +82,12 @@ export default function VoucherForm({ onGenerated }: VoucherFormProps) {
 
       if (generateData.success) {
         setSeats(generateData.seats);
-        onGenerated?.(generateData.seats, formData.aircraft);
+        onGenerated?.({
+          seats: generateData.seats,
+          aircraft: formData.aircraft,
+          flightNumber: formData.flightNumber,
+          date: formData.date,
+        });
       }
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'An unexpected error occurred.';

@@ -2,17 +2,16 @@
 
 import { useState } from 'react';
 import VoucherForm from '@/components/VoucherForm';
+import type { GeneratedVoucher } from '@/components/VoucherForm';
 import VoucherHistory from '@/components/VoucherHistory';
 import SeatLayoutReference from '@/components/SeatLayoutReference';
 
 export default function Home() {
   const [refreshKey, setRefreshKey] = useState(0);
-  const [lastSeats, setLastSeats] = useState<string[]>([]);
-  const [lastAircraft, setLastAircraft] = useState<string>('ATR');
+  const [lastGenerated, setLastGenerated] = useState<GeneratedVoucher | null>(null);
 
-  const handleGenerated = (seats: string[], aircraft: string) => {
-    setLastSeats(seats);
-    setLastAircraft(aircraft);
+  const handleGenerated = (voucher: GeneratedVoucher) => {
+    setLastGenerated(voucher);
     setRefreshKey((k) => k + 1);
   };
 
@@ -65,7 +64,7 @@ export default function Home() {
       <section className="relative z-10 px-4 sm:px-8 pb-16 pt-4">
         <div className="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Seat Layout Reference */}
-          <SeatLayoutReference highlightedSeats={lastSeats} refreshKey={refreshKey} />
+          <SeatLayoutReference lastGenerated={lastGenerated} refreshKey={refreshKey} />
 
           {/* Voucher History List */}
           <VoucherHistory refreshKey={refreshKey} />
